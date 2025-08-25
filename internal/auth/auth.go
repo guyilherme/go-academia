@@ -8,15 +8,17 @@ import (
 )
 
 type Claims struct {
-	UserID int `json:"id_usuario"`
+	UserID int    `json:"id_usuario"`
+	Role   string `json:"role"`
 	jwt.RegisteredClaims
 }
 
-func GenerateJWT(userID int) (string, error) {
+func GenerateJWT(userID int, role string) (string, error) {
 	secret := []byte(os.Getenv("JWT_SECRET_KEY"))
 
 	claims := &Claims{
 		UserID: userID,
+		Role:   role,
 		RegisteredClaims: jwt.RegisteredClaims{
 			ExpiresAt: jwt.NewNumericDate(time.Now().Add(time.Hour * 24)),
 		},

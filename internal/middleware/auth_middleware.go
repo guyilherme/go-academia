@@ -28,7 +28,9 @@ func AuthMiddleware() gin.HandlerFunc {
 			return
 		}
 
-		c.Set("id_usuario", claims.UserID)
+		// Set user info in context from JWT claims
+		c.Set("userID", claims.UserID)
+		c.Set("userRole", claims.Role)
 		c.Next()
 	}
 }

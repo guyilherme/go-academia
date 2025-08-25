@@ -53,6 +53,7 @@ Todas as rotas, exceto `/auth/login` e `/auth/register`, são protegidas e reque
 ### Execuções (`/execucoes`)
 
 -   `POST /execucoes`: Um aluno registra a execução de um exercício.
+-   `GET /execucoes`: Lista as execuções de exercícios, com opção de filtro.
 
 ## 5. Como Executar o Projeto
 
@@ -65,6 +66,23 @@ Todas as rotas, exceto `/auth/login` e `/auth/register`, são protegidas e reque
 2.  **Configure o Banco de Dados:**
     -   Crie um banco de dados MySQL.
     -   Execute o script `gym_sql_structure_mysql.sql` para criar todas as tabelas.
+
+    **Opção: Rodando o Banco de Dados com Docker**
+
+    Se preferir, você pode rodar uma instância do MySQL localmente usando Docker.
+
+    1.  **Crie um volume para persistir os dados:**
+        ```bash
+        docker volume create mysql-dados
+        ```
+
+    2.  **Inicie o container MySQL:**
+        ```bash
+        docker run --name meu-mysql -p 3306:3306 -v mysql-dados:/var/lib/mysql -e MYSQL_ROOT_PASSWORD=sua-senha-secreta -d mysql:latest
+        ```
+        - Lembre-se de substituir `sua-senha-secreta` por uma senha forte.
+        - O banco de dados estará acessível em `localhost:3306`.
+
 
 3.  **Variáveis de Ambiente:**
     -   Crie um arquivo `.env` na raiz do projeto com as seguintes variáveis:

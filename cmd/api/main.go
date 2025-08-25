@@ -7,8 +7,7 @@ import (
 	"github.com/gin-gonic/gin"
 	"github.com/joho/godotenv"
 	"go-academia-api/internal/database"
-	"go-academia-api/internal/handlers"
-	"go-academia-api/internal/middleware"
+	"go-academia-api/internal/routes" // Importa o pacote de rotas
 )
 
 func main() {
@@ -25,41 +24,14 @@ func main() {
 
 	r := gin.Default()
 
-	authRoutes := r.Group("/auth")
-	{
-		authRoutes.POST("/register", handlers.Register)
-		authRoutes.POST("/login", handlers.Login)
-	}
-
-	api := r.Group("/api")
-	api.Use(middleware.AuthMiddleware())
-	{
-		api.GET("/users/me", handlers.GetMe)
-	}
-
-	r.GET("/", func(c *gin.Context) {
-		c.JSON(200, gin.H{
-			"message": "GoGym API",
-		})
-	})
-
-	r.GET("/health", func(c *gin.Context) {
-		err := db.Ping()
-		if err != nil {
-			c.JSON(500, gin.H{
-				"status": "unhealthy",
-			})
-			return
-		}
-		c.JSON(200, gin.H{
-			"status": "healthy",
-		})
-	})
+	// Configura as rotas da aplicação
+	routes.ConfigureRoutes(r, db)
 
 	port := os.Getenv("API_PORT")
 	if port == "" {
 		port = "8080"
 	}
 
+	log.Printf("Server running on port %s", port)
 	r.Run(":" + port)
 }
