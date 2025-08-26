@@ -34,16 +34,16 @@ Todas as rotas, exceto `/auth/login` e `/auth/register`, são protegidas e reque
 ### Academias (`/academias`)
 
 -   `POST /academias`: Cria uma nova academia (Apenas `super_admin`).
--   `GET /academias`: Lista todas as academias disponíveis.
--   `GET /academias/:id`: Obtém detalhes de uma academia específica.
+-   `GET /academias`: Lista todas as academias disponíveis(`aluno` e `professor`).
+-   `GET /academias/:id`: Obtém detalhes de uma academia específica(`aluno` e `professor`).
 -   `POST /academias/:id/vincular`: Vincula um usuário a uma academia com uma função (aluno, professor, admin_academia).
 
 ### Planos de Treino (`/planos`)
 
--   `POST /planos`: Cria um novo modelo de plano de treino (Apenas professor).
--   `GET /planos`: Lista os planos de treino criados pelo professor autenticado.
--   `GET /planos/:id`: Obtém os detalhes e exercícios de um plano de treino.
--   `POST /planos/:id/atribuir`: Atribui um plano a um aluno (Apenas professor).
+-   `POST /planos`: Cria um novo modelo de plano de treino (`professor` e `admin_academia`).
+-   `GET /planos`: Lista os planos de treino criados na academia que o `professor` e `admin_academia` tem vinculação. Se for `super_admin`, lista todos os planos e pode filtrar pelo id de uma academia.
+-   `GET /planos/:id`: Obtém os detalhes e exercícios de um plano de treino. Se o usuário for `professor` ou `admin_academia`, só obter planos da sua academia. Se for `super_admin`, pode obter dados de qualquer plano
+-   `POST /planos/:id/atribuir`: Atribui um plano a um aluno. Se o usuário for `professor` ou `admin_academia` ele só pode fazer isso a planos da sua academia.
 
 ### Alunos (`/alunos`)
 
