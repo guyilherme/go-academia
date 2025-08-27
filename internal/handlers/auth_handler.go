@@ -5,9 +5,10 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/gin-gonic/gin"
 	"go-academia-api/internal/auth"
 	"go-academia-api/internal/models"
+
+	"github.com/gin-gonic/gin"
 )
 
 // Register cria um novo usuário no sistema.
@@ -39,7 +40,7 @@ func (h *Handler) Register(c *gin.Context) {
 		return
 	}
 	if strings.TrimSpace(user.HashSenha) == "" {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "O campo 'hash_senha' (senha) é obrigatório."})
+		c.JSON(http.StatusBadRequest, gin.H{"error": "O campo 'senha' é obrigatório."})
 		return
 	}
 	// Simplistic email validation

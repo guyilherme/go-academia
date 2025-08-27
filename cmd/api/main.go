@@ -4,10 +4,11 @@ import (
 	"log"
 	"os"
 
-	"github.com/gin-gonic/gin"
-	"github.com/joho/godotenv"
 	"go-academia-api/internal/database"
 	"go-academia-api/internal/routes" // Importa o pacote de rotas
+
+	"github.com/gin-gonic/gin"
+	"github.com/joho/godotenv"
 )
 
 func main() {
@@ -32,6 +33,6 @@ func main() {
 		port = "8080"
 	}
 
-	log.Printf("Server running on port %s", port)
-	r.Run(":" + port)
+	log.Printf("Server running on 0.0.0.0:%s", port)
+	r.Run("0.0.0.0:" + port)
 }
