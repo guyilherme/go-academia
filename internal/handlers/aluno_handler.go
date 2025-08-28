@@ -45,9 +45,36 @@ func (h *Handler) GetPlanosDoAluno(c *gin.Context) {
 	userRole, _ := c.Get("userRole")
 
 	// Lógica de Autorização
-	// Um aluno só pode ver seus próprios planos, a menos que seja um super_admin.
-	if userRole != "super_admin" && userID.(int) != alunoID {
-		// TODO: Adicionar lógica para professores e admins de academia
+	temPermissao := false
+	if userRole == "super_admin" || userID.(int) == alunoID {
+		temPermissao = true
+	}
+
+	// Se for professor, verificar se o aluno é seu aluno
+	if userRole == "professor" {
+		var count int
+		err := h.DB.QueryRow("SELECT COUNT(1) FROM rel_professor_aluno WHERE id_professor = ? AND id_aluno = ?", userID, alunoID).Scan(&count)
+		if err == nil && count > 0 {
+			temPermissao = true
+		}
+	}
+
+	// Se for admin de academia, verificar se o aluno pertence à mesma academia
+	if userRole == "admin_academia" {
+		var count int
+		// Descobrir a academia do admin
+		var idAcademiaAdmin int
+		err := h.DB.QueryRow("SELECT id_academia FROM usuario_academias WHERE id_usuario = ? AND funcao = 'admin_academia'", userID).Scan(&idAcademiaAdmin)
+		if err == nil {
+			// Verificar se o aluno está na mesma academia
+			err = h.DB.QueryRow("SELECT COUNT(1) FROM usuario_academias WHERE id_usuario = ? AND id_academia = ?", alunoID, idAcademiaAdmin).Scan(&count)
+			if err == nil && count > 0 {
+				temPermissao = true
+			}
+		}
+	}
+
+	if !temPermissao {
 		c.JSON(http.StatusForbidden, gin.H{"error": "Você não tem permissão para ver os planos deste aluno"})
 		return
 	}
@@ -129,9 +156,36 @@ func (h *Handler) GetExecucoesDoAluno(c *gin.Context) {
 	userRole, _ := c.Get("userRole")
 
 	// Lógica de Autorização
-	// Um aluno só pode ver seu próprio histórico, a menos que seja um super_admin.
-	if userRole != "super_admin" && userID.(int) != alunoID {
-		// TODO: Adicionar lógica para professores e admins de academia
+	temPermissao := false
+	if userRole == "super_admin" || userID.(int) == alunoID {
+		temPermissao = true
+	}
+
+	// Se for professor, verificar se o aluno é seu aluno
+	if userRole == "professor" {
+		var count int
+		err := h.DB.QueryRow("SELECT COUNT(1) FROM rel_professor_aluno WHERE id_professor = ? AND id_aluno = ?", userID, alunoID).Scan(&count)
+		if err == nil && count > 0 {
+			temPermissao = true
+		}
+	}
+
+	// Se for admin de academia, verificar se o aluno pertence à mesma academia
+	if userRole == "admin_academia" {
+		var count int
+		// Descobrir a academia do admin
+		var idAcademiaAdmin int
+		err := h.DB.QueryRow("SELECT id_academia FROM usuario_academias WHERE id_usuario = ? AND funcao = 'admin_academia'", userID).Scan(&idAcademiaAdmin)
+		if err == nil {
+			// Verificar se o aluno está na mesma academia
+			err = h.DB.QueryRow("SELECT COUNT(1) FROM usuario_academias WHERE id_usuario = ? AND id_academia = ?", alunoID, idAcademiaAdmin).Scan(&count)
+			if err == nil && count > 0 {
+				temPermissao = true
+			}
+		}
+	}
+
+	if !temPermissao {
 		c.JSON(http.StatusForbidden, gin.H{"error": "Você não tem permissão para ver o histórico deste aluno"})
 		return
 	}
