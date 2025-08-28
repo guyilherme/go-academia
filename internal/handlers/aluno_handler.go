@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"database/sql"
 	"go-academia-api/internal/models"
 	"net/http"
 	"strconv"
@@ -8,18 +9,29 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
-// GetPlanosDoAluno busca os planos de treino ativos de um aluno.
-// @Summary Lista planos de um aluno
-// @Description Retorna uma lista de planos de treino atribuídos a um aluno específico.
+// PlanoAlunoDetalhado representa a visão detalhada de um plano atribuído a um aluno.
+type PlanoAlunoDetalhado struct {
+	IDAtribuicao   int            `json:"id_atribuicao"`
+	DataInicio     string         `json:"data_inicio"`
+	Status         string         `json:"status"`
+	IDPlanoTreino  int            `json:"id_plano_treino"`
+	NomePlano      string         `json:"nome_plano"`
+	DescricaoPlano sql.NullString `json:"descricao_plano"`
+	NomeProfessor  string         `json:"nome_professor"`
+}
+
+// GetPlanosDoAluno busca os planos de treino ativos de um aluno com detalhes.
+// @Summary Lista planos detalhados de um aluno
+// @Description Retorna uma lista de planos de treino atribuídos a um aluno, incluindo detalhes do plano e nome do professor.
 // @Tags Alunos
 // @Accept  json
 // @Produce  json
 // @Param   id   path      int  true  "ID do Aluno"
-// @Success 200 {object} []models.AtribuicaoPlanoAluno
+// @Success 200 {object} []PlanoAlunoDetalhado
 // @Failure 400 {object} map[string]string
 // @Failure 401 {object} map[string]string
 // @Failure 403 {object} map[string]string
-// @Failure 404 {object} map[string]string
+// @Failure 500 {object} map[string]string
 // @Router /alunos/{id}/planos [get]
 func (h *Handler) GetPlanosDoAluno(c *gin.Context) {
 	alunoID, err := strconv.Atoi(c.Param("id"))
@@ -41,8 +53,23 @@ func (h *Handler) GetPlanosDoAluno(c *gin.Context) {
 	}
 
 	// Buscar planos no banco de dados
-	query := `SELECT id_atribuicao, id_plano_treino, id_aluno, id_professor_atribuiu, data_inicio, status 
-			 FROM atribuicoes_plano_aluno WHERE id_aluno = ? AND status = 'ativo'`
+	query := `
+		SELECT
+			apa.id_atribuicao,
+			apa.data_inicio,
+			apa.status,
+			pt.id_plano_treino,
+			pt.nome_plano,
+			pt.descricao,
+			u.nome_completo AS nome_professor
+		FROM
+			atribuicoes_plano_aluno apa
+		JOIN
+			planos_treino pt ON apa.id_plano_treino = pt.id_plano_treino
+		JOIN
+			usuarios u ON apa.id_professor_atribuiu = u.id_usuario
+		WHERE
+			apa.id_aluno = ? AND apa.status = 'ativo'`
 
 	rows, err := h.DB.Query(query, alunoID)
 	if err != nil {
@@ -51,10 +78,18 @@ func (h *Handler) GetPlanosDoAluno(c *gin.Context) {
 	}
 	defer rows.Close()
 
-	planos := []models.AtribuicaoPlanoAluno{}
+	planos := []PlanoAlunoDetalhado{}
 	for rows.Next() {
-		var plano models.AtribuicaoPlanoAluno
-		if err := rows.Scan(&plano.IDAtribuicao, &plano.IDPlanoTreino, &plano.IDAluno, &plano.IDProfessorAtribuiu, &plano.DataInicio, &plano.Status); err != nil {
+		var plano PlanoAlunoDetalhado
+		if err := rows.Scan(
+			&plano.IDAtribuicao,
+			&plano.DataInicio,
+			&plano.Status,
+			&plano.IDPlanoTreino,
+			&plano.NomePlano,
+			&plano.DescricaoPlano,
+			&plano.NomeProfessor,
+		); err != nil {
 			c.JSON(http.StatusInternalServerError, gin.H{"error": "Erro ao ler dados do plano de treino"})
 			return
 		}
